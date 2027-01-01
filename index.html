@@ -1,0 +1,131 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Venn Lab - ห้องทดลองแผนภาพเวนน์อัจฉริยะ</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<div id="helpModal" class="modal-bg">
+  <div class="modal-box">
+    <h2 style="color:#2563eb;font-size:1.2rem">📖 คู่มือวิธีใช้งาน Venn Lab</h2>
+    <ul style="padding-left:18px;margin:8px 0">
+      <li><b>1. กฎเซต & เพาเวอร์เซต:</b> ทดลองเปรียบเทียบกฎเดอมอร์แกน และหาสับเซตทั้งหมด</li>
+      <li><b>2. แรเงา & ทีละขั้นตอน:</b> พิมพ์สมการเซตแล้วดูพื้นที่แรเงา หรือกดดูวิธีทำทีละวงเล็บ</li>
+      <li><b>3. ฝึกคลิกแรเงา + เฉลย:</b> คลิกจิ้มช่องบนแผนภาพเพื่อระบายสีเหลืองด้วยตัวเอง แล้วกดตรวจคำตอบ</li>
+      <li><b>4. ทายสมการ + เฉลย:</b> สังเกตพื้นที่สีม่วงแล้วพิมพ์สมการเซตให้ตรงกับภาพ</li>
+      <li><b>5. โจทย์ตัวเลข 3 วง:</b> กรอกจำนวนสมาชิกทั้ง 8 โซน เพื่อคำนวณ n(A∪B∪C) อัตโนมัติ</li>
+      <li><b>6. โหมดครูสั่งงาน:</b> สร้างลิงก์การบ้านส่งให้นักเรียนทำและส่งผลคะแนนอัตโนมัติ</li>
+    </ul>
+    <button class="primary" onclick="document.getElementById('helpModal').style.display='none'">เข้าใจแล้ว เริ่มใช้งานเลย!</button>
+  </div>
+</div>
+
+<div class="header">
+  <h1>🧪 Venn Lab : ห้องทดลองแผนภาพเวนน์อัจฉริยะ</h1>
+  <div>สื่อการสอนเชิงโต้ตอบเรื่องการดำเนินการของเซต ระดับชั้น ม.4</div>
+  <button class="help-btn" onclick="document.getElementById('helpModal').style.display='flex'">📖 คู่มือวิธีเล่น / แนะนำการใช้งาน</button>
+</div>
+
+<div class="container">
+  <div class="card">
+    <h2 id="mainTitle">เลือกโหมดการเรียนรู้ (6 โหมด)</h2>
+    <div id="modeBar" class="mode-bar">
+      <button id="mCalc" class="mode-btn active" onclick="setMode('calc')">1. กฎเซต & เพาเวอร์เซต</button>
+      <button id="mAuto" class="mode-btn" onclick="setMode('auto')">2. แรเงา & ทีละขั้นตอน</button>
+      <button id="mSelf" class="mode-btn" onclick="setMode('self')">3. ฝึกคลิกแรเงา + เฉลย</button>
+      <button id="mRev" class="mode-btn" onclick="setMode('rev')">4. ทายสมการ + เฉลย</button>
+      <button id="mNum" class="mode-btn" onclick="setMode('num')">5. โจทย์ตัวเลข 3 วง + เฉลย</button>
+      <button id="mTeach" class="mode-btn teacher-btn" onclick="setMode('teach')">👩‍🏫 6. โหมดครูสั่งงาน</button>
+    </div>
+
+    <div id="panelCalc">
+      <span class="sub-label">📌 กฎการพิสูจน์สมบัติของเซต:</span>
+      <div class="btns">
+        <button class="law" onclick="law('(A U B)\'','A\' ∩ B\'','กฎเดอมอร์แกน 1: (A ∪ B)\' = A\' ∩ B\'')">กฎเดอมอร์แกน 1: (A ∪ B)'</button>
+        <button class="law" onclick="law('A\' ∩ B\'','(A U B)\'','กฎเดอมอร์แกน 1: พื้นที่เท่ากับ (A ∪ B)\'')">กฎเดอมอร์แกน 1: A' ∩ B'</button>
+        <button class="law" onclick="law('(A ∩ B)\'','A\' U B\'','กฎเดอมอร์แกน 2: (A ∩ B)\' = A\' ∪ B\'')">กฎเดอมอร์แกน 2: (A ∩ B)'</button>
+        <button class="law" onclick="law('A - B','A ∩ B\'','สมบัติผลต่าง: A - B = A ∩ B\'')">กฎผลต่าง: A - B</button>
+      </div>
+      <span class="sub-label" style="margin-top:12px">🔢 คำนวณสมาชิก & เพาเวอร์เซต:</span>
+      <input type="text" id="sA" value="1, 2, 3" placeholder="เซต A">
+      <input type="text" id="sB" value="3, 4, 5" placeholder="เซต B">
+      <button class="primary" onclick="calc()">คำนวณสมาชิก & เพาเวอร์เซต</button>
+      <div class="box" id="res"></div>
+    </div>
+
+    <div id="panelExpr" style="display:none">
+      <div id="revPrompt" style="display:none;background:#eff6ff;padding:8px;border-radius:8px;margin-bottom:8px;font-size:.88rem;color:#1e40af">🎯 <b>ภารกิจ:</b> พิมพ์สมการเซตให้ตรงกับภาพสีม่วง</div>
+      <input type="text" id="expr" value="(A U B) - C" placeholder="พิมพ์สมการเซตที่นี่...">
+      <div class="btns">
+        <button onclick="add('A')">A</button><button onclick="add('B')">B</button><button onclick="add('C')">C</button>
+        <button onclick="add(' U ')">∪</button><button onclick="add(' ∩ ')">∩</button><button onclick="add(' - ')">-</button>
+        <button onclick="add('\'')">'</button><button onclick="add('(')">(</button><button onclick="add(')')">)</button>
+        <button onclick="randQ()" style="background:#fef3c7;color:#b45309">🎲 สุ่มโจทย์</button>
+        <button onclick="clr()" style="background:#fee2e2;color:#dc2626">ล้าง</button>
+      </div>
+      <button id="btnRun" class="primary" onclick="runAuto()">แสดงพื้นที่แรเงาทั้งหมด</button>
+      <button id="btnStep" class="step-btn" onclick="nextStep()">▶ แสดงวิธีทำทีละขั้นตอน</button>
+      <div id="selfActions" class="action-row" style="display:none">
+        <button class="check-btn" onclick="checkSelf()">✅ ตรวจคำตอบ</button>
+        <button class="ans-btn" onclick="showSelfAns()">💡 ดูเฉลย</button>
+      </div>
+      <div id="revActions" class="action-row" style="display:none">
+        <button class="check-btn" onclick="checkRev()">✅ ตรวจสมการ</button>
+        <button class="ans-btn" onclick="showRevAns()">💡 ดูเฉลยสมการ</button>
+      </div>
+      <div id="err" style="color:#dc2626;font-size:.85rem;margin-top:6px"></div>
+    </div>
+
+    <div id="panelNum" style="display:none">
+      <div class="btns">
+        <button class="law" onclick="loadWordProb(1)">📋 โจทย์ตัวอย่างที่ 1 (กีฬา)</button>
+        <button class="law" onclick="loadWordProb(2)">📋 โจทย์ตัวอย่างที่ 2 (วิชาเรียน)</button>
+      </div>
+      <div id="wordProbText" style="background:#eff6ff;padding:8px;border-radius:8px;margin-bottom:8px;font-size:.85rem;color:#1e3a8a;display:none"></div>
+      <div class="grid-num">
+        <div><label>A อย่างเดียว</label><input type="number" id="n100" value="10" oninput="draw()"></div>
+        <div><label>B อย่างเดียว</label><input type="number" id="n010" value="8" oninput="draw()"></div>
+        <div><label>C อย่างเดียว</label><input type="number" id="n001" value="6" oninput="draw()"></div>
+        <div><label>A ∩ B (ไม่รวม C)</label><input type="number" id="n110" value="4" oninput="draw()"></div>
+        <div><label>A ∩ C (ไม่รวม B)</label><input type="number" id="n101" value="3" oninput="draw()"></div>
+        <div><label>B ∩ C (ไม่รวม A)</label><input type="number" id="n011" value="2" oninput="draw()"></div>
+        <div><label>A ∩ B ∩ C (ตรงกลาง)</label><input type="number" id="n111" value="5" oninput="draw()"></div>
+        <div><label>นอกวงกลม</label><input type="number" id="n000" value="12" oninput="draw()"></div>
+      </div>
+      <div class="box" id="numRes"></div>
+    </div>
+
+    <div id="panelTeach" style="display:none">
+      <span class="sub-label">👩‍🏫 สร้างลิงก์การบ้านส่งให้นักเรียน:</span>
+      <input type="text" id="hwTitle" value="แบบฝึกหัดเรื่องเซต ครั้งที่ 1" placeholder="ชื่อใบงาน">
+      <span class="sub-label">พิมพ์โจทย์สมการเซต (คั่นแต่ละข้อด้วยลูกน้ำ ,):</span>
+      <input type="text" id="hwList" value="(A U B) - C, (A ∩ B)', A - (B U C)" placeholder="เช่น (A U B) - C, (A ∩ B)'">
+      <button class="primary" style="background:#d97706" onclick="makeHwLink()">🔗 สร้างลิงก์การบ้านส่งให้นักเรียน</button>
+      <div id="hwLinkBox" class="box" style="display:none"></div>
+    </div>
+
+    <div id="panelStudent" style="display:none">
+      <div id="stTitle" style="background:#fef3c7;padding:8px 12px;border-radius:8px;font-weight:700;color:#92400e;margin-bottom:10px"></div>
+      <input type="text" id="stName" placeholder="พิมพ์ชื่อ-นามสกุล และเลขที่ของนักเรียน">
+      <div id="stQText" style="font-size:1.05rem;font-weight:700;color:#1e40af;margin:8px 0"></div>
+      <div style="font-size:.85rem;color:#475569;margin-bottom:8px">👉 คลิกเลือกพื้นที่สีเหลืองบนแผนภาพทางขวาให้ตรงกับโจทย์ แล้วกดส่งคำตอบ</div>
+      <button id="btnNextHw" class="check-btn" style="width:100%" onclick="submitHwStep()">บันทึกคำตอบและไปข้อถัดไป ➡</button>
+      <div id="stSummary" class="box" style="display:none"></div>
+    </div>
+  </div>
+
+  <div class="card" style="text-align:center">
+    <h2>พื้นที่แสดงผลแผนภาพเวนน์ (U)</h2>
+    <canvas id="cv" width="360" height="320"></canvas>
+    <div id="hint" style="font-size:.85rem;color:#64748b">สีฟ้าอ่อน = พื้นที่คำตอบของสมการเซต</div>
+    <div class="explain" id="exp"></div>
+  </div>
+</div>
+
+<script src="script.js"></script>
+<script src="calc.js"></script>
+</body>
+</html>
